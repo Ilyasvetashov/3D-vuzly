@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Інтерактивна перегородка 200 мм</title>
+<meta name="claude:search" content="Інтерактивна 3D-модель конопляно-вапняної перегородки товщиною 200 мм зі стійками 50×200 та брусками 50×50. Можна вмикати й вимикати шари штукатурки та Hempire Mix, розбирати каркас на елементи, клікати на підсвічені точки з підписами та дивитися розміри. Схожа на технічний 3D-вузол будівельного креслення.">
+<style>
+/* Layout: full-height 3D stage on the left, control column on the right; stacks on phones. */
+:root{--bg:#e8ebed;--panel:#f6f7f8;--ink:#1d2327;--muted:#5d6970;--line:#cdd3d7;--accent:#d9480f;--accent-ink:#fff;--card:#ffffff;--font:'IBM Plex Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2024;--panel:#242a2f;--ink:#e8ecee;--muted:#9aa6ad;--line:#384147;--accent:#ff8a4c;--accent-ink:#1b1b1b;--card:#2c3339}}
+:root[data-theme="dark"]{--bg:#1b2024;--panel:#242a2f;--ink:#e8ecee;--muted:#9aa6ad;--line:#384147;--accent:#ff8a4c;--accent-ink:#1b1b1b;--card:#2c3339;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+<style>
+.app{display:flex;height:100%}
+.stage{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.panel{width:290px;flex:none;background:var(--panel);border-left:1px solid var(--line);padding:18px 16px;overflow:auto;display:flex;flex-direction:column;gap:18px;box-sizing:border-box}
+h1{font-size:17px;margin:0;font-weight:600;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer}
+.row input{width:17px;height:17px;accent-color:var(--accent);margin:0}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0003}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;padding:7px 11px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 3px #d9480f44}
+.card{position:absolute;max-width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 30px 10px 12px;box-shadow:0 6px 24px #0003;display:none;font-size:13px;pointer-events:auto}
+.card b{display:block;font-size:13.5px;margin-bottom:3px}
+.card .x{position:absolute;top:2px;right:2px;padding:2px 8px;border:0;background:none;font-size:18px;line-height:1;color:var(--muted)}
+.card.on{display:block}
+@media (max-width:700px){.app{flex-direction:column}.stage{flex:1 1 55%}.panel{width:auto;flex:1 1 45%;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="card" id="card"><button class="x" id="cardx" aria-label="Закрити">×</button><b id="ct"></b><span id="cb"></span></div>
+  </div>
+  <aside class="panel">
+    <div>
+      <h1>Перегородка 200 мм</h1>
+      <p class="sub">Hempire Mix між стійками 50×200, підсистема з брусків 50×50, крок 600 мм. Розміри в міліметрах.</p>
+    </div>
+    <div>
+      <h2>Шари</h2>
+      <label class="row"><input type="checkbox" id="vA" checked><span class="sw" style="background:#d9d4c6"></span>Штукатурка внутрішня</label>
+      <label class="row"><input type="checkbox" id="vB" checked><span class="sw" style="background:#cfc9ba"></span>Штукатурка зовнішня</label>
+      <label class="row"><input type="checkbox" id="vH" checked><span class="sw" style="background:#a99b74"></span>Hempire Mix</label>
+      <label class="row"><input type="checkbox" id="vS" checked><span class="sw" style="background:#c9a06a"></span>Стійки 50×200</label>
+      <label class="row"><input type="checkbox" id="vT" checked><span class="sw" style="background:#dcb98a"></span>Бруски 50×50</label>
+    </div>
+    <div>
+      <h2>Вигляд</h2>
+      <div class="btns">
+        <button id="bAll">Усе в зборі</button>
+        <button id="bFrame">Лише каркас</button>
+      </div>
+    </div>
+    <div>
+      <h2>Розбирання на елементи</h2>
+      <input type="range" id="ex" min="0" max="100" value="0" aria-label="Розбирання">
+    </div>
+    <div>
+      <h2>Показувати</h2>
+      <label class="row"><input type="checkbox" id="vD" checked>Розміри</label>
+      <label class="row"><input type="checkbox" id="vP" checked>Точки з підписами</label>
+    </div>
+    <p class="hint"><span class="dot"></span>Натисніть на підсвічену точку, щоб побачити підпис елемента. Обертання: перетягування, масштаб: колесо миші, зсув: права кнопка.</p>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+var stage=document.getElementById('stage');
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(35,1,0.05,50);
+camera.position.set(3.9,2.7,4.4);
+var controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(1.05,1.15,0);controls.enableDamping=true;controls.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f93,0.85));
+var dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(3,5,4);scene.add(dl);
+var dl2=new THREE.DirectionalLight(0xffffff,0.35);dl2.position.set(-3,2,-4);scene.add(dl2);
+
+var TL=new THREE.TextureLoader();
+function tex(n,rx,ry){var t=TL.load('tex/'+n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+var mHempF=new THREE.MeshStandardMaterial({map:tex('hempcrete_face',2,2),color:0xb8a97f,roughness:1});
+var mHempS=new THREE.MeshStandardMaterial({map:tex('hempcrete_section',2,2),color:0xb8a97f,roughness:1});
+var mPlA=new THREE.MeshStandardMaterial({map:tex('lime_plaster',2,2),color:0xe9e5d8,roughness:.95});
+var mPlB=new THREE.MeshStandardMaterial({map:tex('lime_plaster',2,2),color:0xdcd6c6,roughness:.95});
+var mStud=new THREE.MeshStandardMaterial({map:tex('pine_long_grain',1,3),color:0xe0b678,roughness:.75});
+var mBat=new THREE.MeshStandardMaterial({map:tex('pine_long_grain',3,1),color:0xefc994,roughness:.75});
+
+var K=1.7,HT=1.55,C=HT+K*1.25,XL=0,XR=2.10,ZI=0.10,ZE=-0.10;
+var studx=[0.16,0.76,1.36,1.98],BAT_Y=[0.30,0.90,1.50,2.10];
+function topAt(x,c){return Math.max(0,Math.min(HT,c-K*x))}
+function poly(a,b,c){
+  var pts=[[a,0],[b,0]],xk=(c-HT)/K;
+  pts.push([b,topAt(b,c)]);
+  if(xk>a&&xk<b)pts.push([xk,HT]);
+  pts.push([a,topAt(a,c)]);
+  var s=new THREE.Shape();pts.forEach(function(p,i){i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1])});return s}
+function slab(a,b,c,z0,z1,mat){
+  var g=new THREE.ExtrudeGeometry(poly(a,b,c),{depth:z1-z0,bevelEnabled:false});
+  var m=new THREE.Mesh(g,mat);m.position.z=z0;m.userData.base=new THREE.Vector3(0,0,z0);return m}
+
+var groups={A:[],B:[],H:[],S:[],T:[]};
+var items=[]; // {mesh, base, ex:function(t)->Vector3}
+var hot=[];
+var dotTex=(function(){var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d');
+  x.fillStyle='rgba(217,72,15,.30)';x.beginPath();x.arc(32,32,30,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(32,32,15,0,7);x.fill();
+  x.fillStyle='#d9480f';x.beginPath();x.arc(32,32,11,0,7);x.fill();
+  return new THREE.CanvasTexture(c)})();
+function addHot(mesh,pos,title,text){
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,depthTest:false,transparent:true}));
+  s.position.copy(pos);s.scale.set(.09,.09,1);s.renderOrder=10;
+  s.userData={title:title,text:text};mesh.add(s);hot.push(s)}
+function add(grp,mesh,ex,hp,title,text){
+  scene.add(mesh);groups[grp].push(mesh);
+  mesh.userData.base=mesh.position.clone();mesh.userData.ex=ex;
+  if(hp)addHot(mesh,(grp==='A'||grp==='B'||grp==='H')?hp.clone().sub(mesh.position):hp,title,text)}
+
+// plaster A (inner, z+) and B (outer, z-)
+add('A',slab(XL,XR,C-K*0.5,ZI,ZI+0.02,mPlA),function(t){return new THREE.Vector3(0,0,0.95*t)},
+  new THREE.Vector3(0.75,1.05,ZI+0.02),'Штукатурка внутрішня (сторона A)','Вапняна штукатурка, 20 мм. Покриває Hempire Mix і відкриті торці стійок з боку A.');
+add('B',slab(XL,XR,C,ZE-0.02,ZE,mPlB),function(t){return new THREE.Vector3(0,0,-0.95*t)},
+  new THREE.Vector3(1.5,0.75,ZE-0.02),'Штукатурка зовнішня (сторона B)','Вапняна штукатурка, 20 мм, з протилежного боку перегородки.');
+
+// hemp pieces between studs
+var edges=[XL];studx.forEach(function(c){edges.push(c-0.025,c+0.025)});edges.push(XR);
+var hp=0;
+for(var k=0;k<edges.length-1;k+=2){
+  var a=edges[k],b=edges[k+1],kk=k/2;
+  var m=slab(a,b,C,ZE,ZI,[mHempF,mHempS]);
+  (function(kk){add('H',m,function(t){return new THREE.Vector3((kk-2)*0.3*t,0,-0.5*t)},
+    new THREE.Vector3((a+b)/2,Math.min(0.55,topAt((a+b)/2,C)-0.05),ZI),
+    'Hempire Mix, 200 мм','Вапняно-конопляний матеріал між стійками, на всю товщину перегородки 200 мм. Секція '+(kk+1)+' з 5.')})(kk)}
+
+// studs
+studx.forEach(function(cx,i){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(.05,2.34,.2),mStud);m.position.set(cx,1.17,0);
+  add('S',m,function(t){return new THREE.Vector3((i-1.5)*0.3*t,0,0)},
+    new THREE.Vector3(0,0.95,0.1),'Дерев\u2019яна стійка 200 мм','Брус 50×200 мм, висота 2340 мм. Проходить крізь усю товщину перегородки, відкрита з обох боків. Стійка '+(i+1)+' з 4.')});
+
+// battens
+for(var j=0;j<3;j++)BAT_Y.forEach(function(y,li){
+  var a=studx[j]+0.025,b=studx[j+1]-0.025;
+  var m=new THREE.Mesh(new THREE.BoxGeometry(b-a,.05,.05),mBat);m.position.set((a+b)/2,y,0);
+  (function(j,li){add('T',m,function(t){return new THREE.Vector3((j-1)*0.3*t,(li-1.5)*0.16*t,0.5*t)},
+    new THREE.Vector3(0,0,0.025),'Дерев\u2019яний брус 50×50 мм','Підсистема для фіксації утеплювача, крок 600 мм. Рівень '+(li+1)+' з 4, висота '+Math.round(BAT_Y[li]*1000)+' мм.')})(j,li)});
+
+// dimensions
+var dims=new THREE.Group();scene.add(dims);
+var lineMat=new THREE.LineBasicMaterial({color:0xd9480f,depthTest:false,transparent:true});
+function label(text,pos){
+  var c=document.createElement('canvas');c.width=192;c.height=80;var x=c.getContext('2d');
+  x.fillStyle='rgba(255,255,255,.95)';x.strokeStyle='#d9480f';x.lineWidth=4;
+  x.beginPath();x.roundRect?x.roundRect(6,6,180,68,14):x.rect(6,6,180,68);x.fill();x.stroke();
+  x.fillStyle='#1d2327';x.font='600 44px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,96,42);
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+  s.scale.set(.26,.108,1);s.position.copy(pos);s.renderOrder=9;dims.add(s)}
+function seg(pts){var g=new THREE.BufferGeometry().setFromPoints(pts);var l=new THREE.LineSegments(g,lineMat);l.renderOrder=8;dims.add(l)}
+function dim(p1,p2,off,text){
+  var V=THREE.Vector3,o=new V(off[0],off[1],off[2]),a=p1.clone().add(o),b=p2.clone().add(o);
+  var u=b.clone().sub(a).normalize(),n=o.clone().normalize(),e=o.clone().multiplyScalar(.12);
+  var tk=u.clone().add(n).multiplyScalar(.03),tk2=u.clone().sub(n).multiplyScalar(.03);
+  seg([a,b,p1,a.clone().add(e),p2,b.clone().add(e),
+       a.clone().sub(tk),a.clone().add(tk),b.clone().sub(tk),b.clone().add(tk)]);
+  label(text,a.clone().add(b).multiplyScalar(.5).add(n.multiplyScalar(.09)))}
+var V3=THREE.Vector3;
+dim(new V3(XR,0.05,ZE),new V3(XR,0.05,ZI),[0.3,0,0],'200');
+dim(new V3(1.98+0.025,2.34,ZE),new V3(1.98+0.025,2.34,ZI),[0,0.3,0],'200');
+dim(new V3(XL,BAT_Y[0],ZI+0.02),new V3(XL,BAT_Y[1],ZI+0.02),[-0.3,0,0],'600');
+dim(new V3(XL,BAT_Y[1],ZI+0.02),new V3(XL,BAT_Y[2],ZI+0.02),[-0.3,0,0],'600');
+
+// floor reference
+var fl=new THREE.GridHelper(5,25,0x8a949a,0xb5bcc1);fl.position.set(1.05,-0.001,0);fl.material.transparent=true;fl.material.opacity=.4;scene.add(fl);
+
+// UI
+function $(i){return document.getElementById(i)}
+function vis(id,g){$(id).addEventListener('change',function(){groups[g].forEach(function(m){m.visible=$(id).checked})})}
+vis('vA','A');vis('vB','B');vis('vH','H');vis('vS','S');vis('vT','T');
+$('vD').addEventListener('change',function(){dims.visible=$('vD').checked&&expl<0.02});
+$('vP').addEventListener('change',function(){hot.forEach(function(s){s.userData.off=!$('vP').checked;s.visible=!s.userData.off})});
+function setLayers(o){['A','B','H','S','T'].forEach(function(g){var id='v'+g;$(id).checked=o[g];$(id).dispatchEvent(new Event('change'))})}
+$('bAll').onclick=function(){setLayers({A:1,B:1,H:1,S:1,T:1});$('ex').value=0;$('ex').dispatchEvent(new Event('input'))};
+$('bFrame').onclick=function(){setLayers({A:0,B:0,H:0,S:1,T:1})};
+var expl=0;
+$('ex').addEventListener('input',function(){
+  expl=$('ex').value/100;
+  items=[].concat(groups.A,groups.B,groups.H,groups.S,groups.T);
+  items.forEach(function(m){m.position.copy(m.userData.base).add(m.userData.ex(expl))});
+  dims.visible=$('vD').checked&&expl<0.02});
+
+// card
+var card=$('card'),sel=null;
+function showCard(s){sel=s;$('ct').textContent=s.userData.title;$('cb').textContent=s.userData.text;card.classList.add('on')}
+function hideCard(){sel=null;card.classList.remove('on')}
+$('cardx').onclick=hideCard;
+var ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),down=null;
+renderer.domElement.addEventListener('pointerdown',function(e){down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',function(e){
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  var r=renderer.domElement.getBoundingClientRect();
+  mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);
+  var vs=hot.filter(function(s){var o=s;while(o){if(!o.visible)return false;o=o.parent}return true});
+  var h=ray.intersectObjects(vs);
+  if(h.length)showCard(h[0].object);else hideCard()});
+
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+var wp=new THREE.Vector3();
+function loop(t){
+  requestAnimationFrame(loop);controls.update();
+  var p=1+0.18*Math.sin(t/350);
+  hot.forEach(function(s){s.scale.set(.09*p,.09*p,1)});
+  if(sel){
+    var vv=true,o=sel;while(o){if(!o.visible){vv=false;break}o=o.parent}
+    if(!vv)hideCard();else{
+      sel.getWorldPosition(wp);wp.project(camera);
+      var w=stage.clientWidth,h=stage.clientHeight;
+      var x=(wp.x*.5+.5)*w+14,y=(-wp.y*.5+.5)*h-20;
+      x=Math.max(8,Math.min(w-card.offsetWidth-8,x));y=Math.max(8,Math.min(h-card.offsetHeight-8,y));
+      card.style.left=x+'px';card.style.top=y+'px'}}
+  renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
